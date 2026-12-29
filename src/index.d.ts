@@ -57,6 +57,7 @@ export declare function decryptHybridHndl(envelope: Record<string, unknown>, rec
 export declare function checkPqPayloadBudget(envelope: unknown, maxBytes?: number): PqPayloadBudgetResult;
 export declare function scanRepository(rootDir: string, options?: { ignoreDirs?: string[]; includeTests?: boolean }): PqScanResult;
 export declare function generateCbom(scanResult: PqScanResult, componentMeta?: { name?: string; type?: string; version?: string }): Record<string, unknown>;
+export declare function toSarif(scanResult: PqScanResult, options?: { version?: string }): Record<string, unknown>;
 export declare function validateCbom(cbom: unknown): { valid: boolean; errors: string[] };
 export declare function auditTlsEndpoint(host: string, options?: { port?: number; timeoutMs?: number }): Promise<Record<string, unknown>>;
 export declare function classifyTlsResult(input: Record<string, unknown>): Record<string, unknown>;

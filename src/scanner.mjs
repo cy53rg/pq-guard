@@ -375,3 +375,76 @@ export function validateCbom(cbom) {
 
   return { valid: errors.length === 0, errors };
 }
+
+export function toSarif(scanResult, options = {}) {
+  const version = options.version || "0.1.0";
+  const rules = CRYPTO_RULES.filter((r) => r.quantumStatus !== "PQ_SAFE").map((rule) => ({
+    id: rule.id,
+    name: rule.id.replace(/-/g, "_"),
+    shortDescription: {
+      text: `${rule.quantumStatus === "BROKEN" ? "Quantum-broken" : "Quantum-vulnerable"} ${rule.algorithm} usage`,
+    },
+    fullDescription: {
+      text: `Detected ${rule.algorithm} (quantum status: ${rule.quantumStatus}, HNDL risk: ${rule.hndlRisk}). Recommended migration target: ${rule.migrationTarget}.`,
+    },
+    defaultConfiguration: {
+      level: rule.severity === "error" ? "error" : "warning",
+    },
+    properties: {
+      quantumStatus: rule.quantumStatus,
+      hndlRisk: rule.hndlRisk,
+      migrationTarget: rule.migrationTarget,
+      primitive: rule.primitive,
+      tags: ["security", "cryptography", "post-quantum"],
+    },
+  }));
+
+  const results = (scanResult.findings || []).map((finding) => {
+    const ruleId = String(finding.code || "crypto-finding").toLowerCase().replace(/_/g, "-");
+    const rawLoc = String(finding.location || "");
+    const lastColon = rawLoc.lastIndexOf(":");
+    let uri = rawLoc;
+    let startLine = 1;
+    if (lastColon > 0) {
+      const parsed = Number(rawLoc.slice(lastColon + 1));
+      if (Number.isInteger(parsed) && parsed >= 1) {
+        uri = rawLoc.slice(0, lastColon);
+        startLine = parsed;
+      }
+    }
+    const entry = {
+      ruleId,
+      level: finding.severity === "error" ? "error" : "warning",
+      message: { text: finding.message },
+    };
+    if (uri) {
+      entry.locations = [
+        {
+          physicalLocation: {
+            artifactLocation: { uri: uri.replace(/\\/g, "/") },
+            region: { startLine },
+          },
+        },
+      ];
+    }
+    return entry;
+  });
+
+  return {
+    $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+    version: "2.1.0",
+    runs: [
+      {
+        tool: {
+          driver: {
+            name: "@meshfront/pq-guard",
+            version,
+            informationUri: "https://github.com/cy53rg/pq-guard",
+            rules,
+          },
+        },
+        results,
+      },
+    ],
+  };
+}
