@@ -11,6 +11,7 @@ import {
   generateCbom,
   scanRepository,
   startStdioMcpServer,
+  toSarif,
 } from "../src/index.mjs";
 
 function printHelp() {
@@ -18,7 +19,7 @@ function printHelp() {
 
 Usage:
   pq-guard capabilities
-  pq-guard scan [dir] [--include-tests]
+  pq-guard scan [dir] [--include-tests] [--format json|sarif] [--out file] [--fail-on fail|warn|never]
   pq-guard cbom [dir] [--out cbom.json] [--name pkg-name]
   pq-guard tls <host> [--port 443]
   pq-guard ssh
@@ -50,9 +51,32 @@ async function main() {
 
   if (cmd === "scan") {
     const dir = args[1] && !args[1].startsWith("--") ? args[1] : ".";
+    const format = String(getFlagValue(args, "--format", "json")).toLowerCase();
+    const outPath = getFlagValue(args, "--out", null);
+    const failOn = String(getFlagValue(args, "--fail-on", "fail")).toLowerCase();
+    if (format !== "json" && format !== "sarif") {
+      console.error(`Unsupported format: ${format}. Use json or sarif.`);
+      process.exit(1);
+    }
+    if (failOn !== "fail" && failOn !== "warn" && failOn !== "never") {
+      console.error(`Unsupported --fail-on value: ${failOn}. Use fail, warn, or never.`);
+      process.exit(1);
+    }
     const result = scanRepository(dir, { includeTests: args.includes("--include-tests") });
-    console.log(JSON.stringify(result, null, 2));
-    if (result.pqReadiness === "FAIL") process.exit(1);
+    const payload = format === "sarif" ? toSarif(result) : result;
+    const output = JSON.stringify(payload, null, 2) + "\n";
+    if (outPath) {
+      const target = path.resolve(outPath);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, output, "utf8");
+      console.log(`Wrote ${format.toUpperCase()} scan report (readiness=${result.pqReadiness}, score=${result.score}) to ${target}`);
+    } else {
+      process.stdout.write(output);
+    }
+    const shouldFail =
+      (failOn === "fail" && result.pqReadiness === "FAIL") ||
+      (failOn === "warn" && (result.pqReadiness === "FAIL" || result.pqReadiness === "WARN"));
+    if (shouldFail) process.exit(1);
     return;
   }
 

@@ -16,7 +16,7 @@ export {
   verifyWots,
 } from "./crypto.mjs";
 
-export { generateCbom, scanRepository, validateCbom } from "./scanner.mjs";
+export { generateCbom, scanRepository, toSarif, validateCbom } from "./scanner.mjs";
 export { auditTlsEndpoint, classifyTlsResult } from "./tls-audit.mjs";
 export { auditLocalSsh, parseSshAuditOutput } from "./ssh-audit.mjs";
 export { evaluateWeb3PqReadiness, inferChainFamily } from "./web3-readiness.mjs";
