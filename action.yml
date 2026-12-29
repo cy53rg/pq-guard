@@ -1,0 +1,109 @@
+name: "pq-guard Post-Quantum Audit"
+description: "Zero-dependency Post-Quantum Cryptography scanner, SARIF 2.1.0 report generator, and CycloneDX 1.6 CBOM emitter."
+author: "MeshFrontLab"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  directory:
+    description: "Directory to scan relative to the workspace root."
+    required: false
+    default: "."
+  fail-on:
+    description: "Exit non-zero threshold: fail, warn, or never."
+    required: false
+    default: "fail"
+  sarif-output:
+    description: "Path to write SARIF 2.1.0 report (leave empty to skip)."
+    required: false
+    default: "pq-guard.sarif"
+  cbom-output:
+    description: "Path to write CycloneDX 1.6 CBOM JSON (leave empty to skip)."
+    required: false
+    default: "cbom.json"
+  include-tests:
+    description: "Include test/ and tests/ directories during scanning."
+    required: false
+    default: "false"
+  node-version:
+    description: "Node.js version to run pq-guard (24 recommended for native NIST PQC)."
+    required: false
+    default: "24"
+
+outputs:
+  readiness:
+    description: "Deterministic readiness verdict (PASS, WARN, or FAIL)."
+    value: ${{ steps.audit.outputs.readiness }}
+  score:
+    description: "Numeric readiness score from 0 to 100."
+    value: ${{ steps.audit.outputs.score }}
+  broken:
+    description: "Count of broken cryptographic findings."
+    value: ${{ steps.audit.outputs.broken }}
+  sarif-file:
+    description: "Generated SARIF file path (if enabled)."
+    value: ${{ steps.audit.outputs.sarif-file }}
+  cbom-file:
+    description: "Generated CBOM file path (if enabled)."
+    value: ${{ steps.audit.outputs.cbom-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run pq-guard audit
+      id: audit
+      shell: bash
+      env:
+        INPUT_DIRECTORY: ${{ inputs.directory }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        INPUT_CBOM_OUTPUT: ${{ inputs.cbom-output }}
+        INPUT_INCLUDE_TESTS: ${{ inputs.include-tests }}
+      run: |
+        set -euo pipefail
+        CLI="${{ github.action_path }}/bin/pq-guard.mjs"
+        TEST_FLAG=()
+        if [ "${INPUT_INCLUDE_TESTS}" = "true" ]; then
+          TEST_FLAG+=(--include-tests)
+        fi
+
+        SCAN_JSON="$(mktemp)"
+        trap 'rm -f "${SCAN_JSON}"' EXIT
+
+        node "${CLI}" scan "${INPUT_DIRECTORY}" "${TEST_FLAG[@]}" --format json --fail-on never > "${SCAN_JSON}"
+
+        node -e '
+          const fs = require("node:fs");
+          const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+          const out = process.env.GITHUB_OUTPUT;
+          fs.appendFileSync(out, `readiness=${data.pqReadiness}\n`);
+          fs.appendFileSync(out, `score=${data.score}\n`);
+          fs.appendFileSync(out, `broken=${data.summary.broken}\n`);
+          console.log(`pq-guard readiness=${data.pqReadiness} score=${data.score} broken=${data.summary.broken} vulnerable=${data.summary.vulnerable} pqSafe=${data.summary.pqSafe}`);
+        ' "${SCAN_JSON}"
+
+        if [ -n "${INPUT_SARIF_OUTPUT}" ]; then
+          node "${CLI}" scan "${INPUT_DIRECTORY}" "${TEST_FLAG[@]}" --format sarif --out "${INPUT_SARIF_OUTPUT}" --fail-on never
+          echo "sarif-file=${INPUT_SARIF_OUTPUT}" >> "${GITHUB_OUTPUT}"
+        fi
+
+        if [ -n "${INPUT_CBOM_OUTPUT}" ]; then
+          node "${CLI}" cbom "${INPUT_DIRECTORY}" "${TEST_FLAG[@]}" --out "${INPUT_CBOM_OUTPUT}"
+          echo "cbom-file=${INPUT_CBOM_OUTPUT}" >> "${GITHUB_OUTPUT}"
+        fi
+
+        READINESS="$(node -e 'const fs=require("node:fs"); console.log(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).pqReadiness);' "${SCAN_JSON}")"
+        if [ "${INPUT_FAIL_ON}" = "fail" ] && [ "${READINESS}" = "FAIL" ]; then
+          echo "::error::pq-guard reported FAIL readiness."
+          exit 1
+        fi
+        if [ "${INPUT_FAIL_ON}" = "warn" ] && { [ "${READINESS}" = "FAIL" ] || [ "${READINESS}" = "WARN" ]; }; then
+          echo "::error::pq-guard reported ${READINESS} readiness (fail-on=warn)."
+          exit 1
+        fi

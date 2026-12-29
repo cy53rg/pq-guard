@@ -26,10 +26,19 @@
   "files": [
     "bin/",
     "src/",
+    "action.yml",
     "cbom.json",
     "README.md",
     "LICENSE"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cy53rg/pq-guard.git"
+  },
+  "homepage": "https://cy53rg.github.io/pq-guard/",
+  "bugs": {
+    "url": "https://github.com/cy53rg/pq-guard/issues"
+  },
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "scan:self": "node bin/pq-guard.mjs scan .",

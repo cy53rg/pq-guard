@@ -20,3 +20,36 @@ jobs:
         run: npm test
       - name: Self-scan cryptographic posture
         run: npm run scan:self
+
+  action-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run composite pq-guard action
+        id: pq
+        uses: ./
+        with:
+          directory: .
+          fail-on: fail
+          sarif-output: pq-guard-ci.sarif
+          cbom-output: cbom-ci.json
+      - name: Verify SARIF, CBOM, and outputs
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const assert = require("node:assert/strict");
+            const sarif = JSON.parse(fs.readFileSync("pq-guard-ci.sarif", "utf8"));
+            assert.equal(sarif.version, "2.1.0");
+            assert.equal(sarif.runs.length, 1);
+            const cbom = JSON.parse(fs.readFileSync("cbom-ci.json", "utf8"));
+            assert.equal(cbom.bomFormat, "CycloneDX");
+            assert.equal(cbom.specVersion, "1.6");
+            assert.ok(Array.isArray(cbom.components) && cbom.components.length > 0);
+            assert.equal(process.env.READINESS, "PASS");
+            assert.equal(process.env.BROKEN, "0");
+            console.log(`action-smoke OK: readiness=${process.env.READINESS} score=${process.env.SCORE} cbom_components=${cbom.components.length}`);
+          '
+        env:
+          READINESS: ${{ steps.pq.outputs.readiness }}
+          SCORE: ${{ steps.pq.outputs.score }}
+          BROKEN: ${{ steps.pq.outputs.broken }}

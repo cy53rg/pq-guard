@@ -1,6 +1,9 @@
 # @meshfront/pq-guard
 
-Zero-dependency Post-Quantum Cryptography (PQC) CLI, SDK, CycloneDX 1.6 CBOM generator, live TLS 1.3 & OpenSSH auditor, multi-chain Web3 readiness scorer, and 6-tool MCP server by [MeshFrontLab](https://meshfrontlab.com).
+Zero-dependency Post-Quantum Cryptography (PQC) CLI, SDK, CycloneDX 1.6 CBOM generator, SARIF 2.1.0 scanner, GitHub Action, live TLS 1.3 & OpenSSH auditor, multi-chain Web3 readiness scorer, and 6-tool MCP server by [MeshFrontLab](https://meshfrontlab.com).
+
+- **Live Browser Workbench:** [https://cy53rg.github.io/pq-guard/](https://cy53rg.github.io/pq-guard/)
+- **Repository:** [https://github.com/cy53rg/pq-guard](https://github.com/cy53rg/pq-guard)
 
 ## Features
 
@@ -18,11 +21,40 @@ Zero-dependency Post-Quantum Cryptography (PQC) CLI, SDK, CycloneDX 1.6 CBOM gen
 ```bash
 node bin/pq-guard.mjs capabilities
 node bin/pq-guard.mjs scan .
+node bin/pq-guard.mjs scan . --format sarif --out pq-guard.sarif --fail-on fail
 node bin/pq-guard.mjs cbom . --out cbom.json
 node bin/pq-guard.mjs tls cloudflare.com
 node bin/pq-guard.mjs ssh
 node bin/pq-guard.mjs web3 --chain ethereum-mainnet --outbound-tx 5
 node bin/pq-guard.mjs mcp
+```
+
+## GitHub Action & Code Scanning (SARIF 2.1.0)
+
+```yaml
+name: Post-Quantum Audit
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  pq-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cy53rg/pq-guard@v0.1.0
+        with:
+          directory: .
+          fail-on: fail
+          sarif-output: pq-guard.sarif
+          cbom-output: cbom.json
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: pq-guard.sarif
 ```
 
 ## Testing
