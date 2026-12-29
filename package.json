@@ -1,0 +1,56 @@
+{
+  "name": "@meshfront/pq-guard",
+  "version": "0.1.0",
+  "description": "Zero-dependency Post-Quantum Cryptography (PQC) CLI, SDK, CycloneDX 1.6 CBOM generator, live TLS/SSH auditor, multi-chain Web3 readiness scorer, and 6-tool MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "author": "MeshFrontLab (https://meshfrontlab.com)",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "pq-guard": "./bin/pq-guard.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./crypto": "./src/crypto.mjs",
+    "./scanner": "./src/scanner.mjs",
+    "./tls": "./src/tls-audit.mjs",
+    "./ssh": "./src/ssh-audit.mjs",
+    "./web3": "./src/web3-readiness.mjs",
+    "./mcp": "./src/mcp-server.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "cbom.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "scan:self": "node bin/pq-guard.mjs scan .",
+    "cbom:self": "node bin/pq-guard.mjs cbom . --out cbom.json",
+    "mcp": "node bin/pq-guard.mjs mcp"
+  },
+  "keywords": [
+    "post-quantum",
+    "pqc",
+    "ml-kem",
+    "ml-dsa",
+    "slh-dsa",
+    "wots",
+    "cbom",
+    "cyclonedx",
+    "tls",
+    "ssh",
+    "x25519mlkem768",
+    "mcp",
+    "web3",
+    "security",
+    "zero-dependency"
+  ]
+}

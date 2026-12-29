@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PQ Guard Workbench | MeshFrontLab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --card: #121a30;
+      --border: #243252;
+      --text: #e8eefc;
+      --muted: #9aa8c7;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --fail: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header, main, footer { max-width: 1080px; margin: 0 auto; padding: 20px; }
+    header { padding-top: 36px; border-bottom: 1px solid var(--border); }
+    h1 { margin: 0 0 6px; font-size: 2rem; }
+    h2 { margin-top: 0; font-size: 1.15rem; color: var(--accent); }
+    .sub { color: var(--muted); margin: 0 0 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin: 10px 0 4px; }
+    select, input[type="number"] {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0c1326; color: var(--text);
+    }
+    .checks { display: grid; gap: 6px; margin-top: 12px; font-size: 0.9rem; }
+    .checks label { margin: 0; display: flex; gap: 8px; align-items: center; color: var(--text); }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-weight: 700; font-size: 0.8rem; letter-spacing: 0.04em;
+    }
+    .PASS { background: rgba(34,197,94,0.18); color: var(--ok); }
+    .WARN { background: rgba(245,158,11,0.18); color: var(--warn); }
+    .FAIL { background: rgba(239,68,68,0.18); color: var(--fail); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    code, pre { background: #0c1326; border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }
+    pre { padding: 12px; overflow-x: auto; font-size: 0.84rem; }
+    footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 36px; border-top: 1px solid var(--border); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PQ Guard Workbench</h1>
+    <p class="sub">Zero-dependency Post-Quantum Cryptography (PQC) toolkit by MeshFrontLab: CycloneDX 1.6 CBOM, TLS 1.3 X25519MLKEM768 &amp; SSH auditor, hybrid FIPS 203/204/205 + WOTS+ envelopes, and 6-tool MCP server.</p>
+    <p class="sub">CLI: <code>node bin/pq-guard.mjs scan .</code> &middot; <code>cbom . --out cbom.json</code> &middot; <code>tls cloudflare.com</code> &middot; <code>mcp</code></p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section class="card">
+        <h2>1. PQC Payload Budget Calculator</h2>
+        <label for="alg">Hybrid / PQ Envelope Scheme</label>
+        <select id="alg">
+          <option value="wots">Ed25519 + WOTS+-SHA256 (Node 20+ pure hash)</option>
+          <option value="mldsa65" selected>Ed25519 + ML-DSA-65 (FIPS 204 hybrid receipt)</option>
+          <option value="mlkem768">X25519 + ML-KEM-768 (FIPS 203 HNDL envelope)</option>
+          <option value="slhdsa">Ed25519 + SLH-DSA-SHA2-128s (FIPS 205 backup)</option>
+        </select>
+        <table>
+          <thead><tr><th>Metric</th><th>Estimate</th><th>Limit Status</th></tr></thead>
+          <tbody id="budgetRows"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>2. Multi-Chain Web3 PQ Readiness Simulator</h2>
+        <label for="chain">Target Chain</label>
+        <select id="chain">
+          <option value="evm">EVM (Ethereum / Celo / Base / Avalanche / BNB)</option>
+          <option value="solana">Solana (Ed25519)</option>
+          <option value="starknet">Starknet (Native AA + STARK)</option>
+          <option value="stellar">Stellar / Soroban (Ed25519)</option>
+          <option value="cardano">Cardano (Ed25519 + 16 KB Tx)</option>
+        </select>
+        <label for="txCount">Outbound Transactions</label>
+        <input id="txCount" type="number" min="0" value="5" />
+        <div class="checks">
+          <label><input id="smartAcc" type="checkbox" /> Smart account / PDA vault / AA validator</label>
+          <label><input id="staticAdmin" type="checkbox" /> Static non-rotatable admin/upgrade key</label>
+          <label><input id="hybridRec" type="checkbox" /> Hybrid PQ receipts enabled</label>
+          <label><input id="hasCbom" type="checkbox" checked /> CycloneDX 1.6 cbom.json present</label>
+          <label><input id="tlsPq" type="checkbox" checked /> TLS 1.3 X25519MLKEM768 enabled</label>
+        </div>
+        <p style="margin-top:14px;">Verdict: <span id="verdict" class="badge WARN">WARN</span> &nbsp; Score: <strong id="score">0</strong>/100</p>
+        <p id="guidance" class="sub" style="margin:0;"></p>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:16px;">
+      <h2>3. Global Migration Schedule Reference</h2>
+      <table>
+        <thead><tr><th>Framework</th><th>Milestone</th><th>Target Focus</th></tr></thead>
+        <tbody>
+          <tr><td>EU PQC Roadmap</td><td>End of 2026</td><td>Cryptographic inventories (CBOM) and transition pilots</td></tr>
+          <tr><td>Cloudflare</td><td>2027</td><td>Accelerated post-quantum transport completion</td></tr>
+          <tr><td>EU PQC Roadmap</td><td>End of 2030</td><td>High-risk systems and critical infrastructure cutover</td></tr>
+          <tr><td>U.S. CNSA 2.0</td><td>Late 2020s to early 2030s</td><td>Pure-PQ algorithms for high-assurance systems</td></tr>
+          <tr><td>EU PQC Roadmap</td><td>End of 2035</td><td>Medium and low-risk systems transition completion</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <h2>4. Verified Standards &amp; Byte Sizes</h2>
+      <table>
+        <thead><tr><th>Algorithm</th><th>Standard</th><th>Public Key</th><th>Ciphertext / Signature</th></tr></thead>
+        <tbody>
+          <tr><td>ML-KEM-768</td><td>NIST FIPS 203</td><td>1,184 B raw (1,206 B DER)</td><td>1,088 B ciphertext</td></tr>
+          <tr><td>ML-DSA-65</td><td>NIST FIPS 204</td><td>1,952 B raw (1,974 B DER)</td><td>3,309 B signature</td></tr>
+          <tr><td>SLH-DSA-SHA2-128s</td><td>NIST FIPS 205</td><td>32 B raw</td><td>7,856 B signature</td></tr>
+          <tr><td>WOTS+-SHA256</td><td>Pure-hash fallback</td><td>32 B root</td><td>2,144 B signature</td></tr>
+          <tr><td>X25519MLKEM768</td><td>IETF RFC 10024</td><td>Hybrid TLS 1.3 group</td><td>HNDL-resistant session KEX</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Built by MeshFrontLab. Zero external CDN assets, zero runtime npm dependencies.
+  </footer>
+
+  <script>
+    const SIZES = {
+      wots: { label: "Ed25519+WOTS+-SHA256 JSON", bytes: 3320 },
+      mldsa65: { label: "Ed25519+ML-DSA-65 JSON", bytes: 4752 },
+      mlkem768: { label: "X25519+ML-KEM-768 Envelope", bytes: 2050 },
+      slhdsa: { label: "Ed25519+SLH-DSA-128s JSON", bytes: 10950 }
+    };
+
+    function badge(ok) {
+      return ok ? '<span class="badge PASS">FITS</span>' : '<span class="badge FAIL">EXCEEDS</span>';
+    }
+
+    function updateBudget() {
+      const item = SIZES[document.getElementById("alg").value];
+      const rows = [
+        ["Serialized JSON Envelope", item.bytes.toLocaleString() + " B", badge(item.bytes <= 32768)],
+        ["Browser Cookie (4,096 B)", "Limit: 4 KB", badge(item.bytes <= 4096)],
+        ["HTTP Header (8,192 B)", "Limit: 8 KB", badge(item.bytes <= 8192)],
+        ["Cardano Tx (16,384 B)", "Limit: 16 KB", badge(item.bytes <= 16384)]
+      ];
+      document.getElementById("budgetRows").innerHTML = rows
+        .map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`)
+        .join("");
+    }
+
+    function updateWeb3() {
+      const family = document.getElementById("chain").value;
+      const tx = Number(document.getElementById("txCount").value || 0);
+      const smart = document.getElementById("smartAcc").checked;
+      const staticAdmin = document.getElementById("staticAdmin").checked;
+      const hybrid = document.getElementById("hybridRec").checked;
+      const cbom = document.getElementById("hasCbom").checked;
+      const tls = document.getElementById("tlsPq").checked;
+
+      let score = 40;
+      let err = false;
+      const notes = [];
+      if (smart) {
+        score += 20;
+      } else if (family === "solana" || family === "stellar" || family === "cardano") {
+        score -= tx > 0 ? 25 : 10;
+        if (tx > 0 && !hybrid) err = true;
+        notes.push("Raw Ed25519 key exposed; plan vault/smart-account rotation and hybrid PQ receipts.");
+      } else if (tx > 0) {
+        score -= 25;
+        if (!hybrid) err = true;
+        notes.push("EVM EOA public key exposed on-chain; migrate to ERC-4337 / EIP-7932.");
+      } else {
+        score += 10;
+      }
+      if (staticAdmin) { score -= 30; err = true; notes.push("Replace static admin key."); }
+      if (hybrid) score += 20; else notes.push("Enable hybrid ML-DSA-65 or WOTS+ receipts.");
+      if (cbom) score += 10; else notes.push("Add CycloneDX 1.6 cbom.json.");
+      if (tls) score += 10; else notes.push("Enable TLS 1.3 X25519MLKEM768.");
+      score = Math.max(0, Math.min(100, score));
+      const verdict = err ? "FAIL" : (score >= 80 ? "PASS" : "WARN");
+      const vEl = document.getElementById("verdict");
+      vEl.textContent = verdict;
+      vEl.className = "badge " + verdict;
+      document.getElementById("score").textContent = String(score);
+      document.getElementById("guidance").textContent = notes.length ? notes.join(" ") : "Ready for EU 2026 pilot milestone.";
+    }
+
+    document.getElementById("alg").addEventListener("change", updateBudget);
+    ["chain", "txCount", "smartAcc", "staticAdmin", "hybridRec", "hasCbom", "tlsPq"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", updateWeb3);
+      document.getElementById(id).addEventListener("input", updateWeb3);
+    });
+    updateBudget();
+    updateWeb3();
+  </script>
+</body>
+</html>

@@ -1,0 +1,681 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "metadata": {
+    "timestamp": "2026-12-29T09:49:00.865Z",
+    "component": {
+      "name": "pq-guard",
+      "type": "application",
+      "version": "0.1.0"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-KEM-768 (package.json)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "ML-KEM-768"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "MITIGATED"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Track HQC backup KEM"
+        },
+        {
+          "name": "location",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-KEM-768 (src/crypto.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "ML-KEM-768"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "MITIGATED"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Track HQC backup KEM"
+        },
+        {
+          "name": "location",
+          "value": "src/crypto.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-DSA-65 (src/crypto.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "ML-DSA-65"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Track FN-DSA (FIPS 206) for compact sigs"
+        },
+        {
+          "name": "location",
+          "value": "src/crypto.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "SLH-DSA-SHA2-128s (src/crypto.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "SLH-DSA-SHA2-128s"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Retain as hash-based backup"
+        },
+        {
+          "name": "location",
+          "value": "src/crypto.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "WOTS+-SHA256 (src/crypto.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "WOTS+-SHA256"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Retain for hash-only fallback"
+        },
+        {
+          "name": "location",
+          "value": "src/crypto.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "SHA3-256 (src/crypto.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "SHA3-256"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Maintain 256-bit digest floor"
+        },
+        {
+          "name": "location",
+          "value": "src/crypto.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "Ed25519 (src/crypto.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "Ed25519"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "VULNERABLE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "LOW"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Ed25519+ML-DSA-65 or Ed25519+WOTS+-SHA256"
+        },
+        {
+          "name": "location",
+          "value": "src/crypto.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "X25519 (src/crypto.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "X25519"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "VULNERABLE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "HIGH"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "X25519+ML-KEM-768 (RFC 10024)"
+        },
+        {
+          "name": "location",
+          "value": "src/crypto.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "AES-256-GCM (src/crypto.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "AES-256-GCM"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Maintain 256-bit symmetric floor"
+        },
+        {
+          "name": "location",
+          "value": "src/crypto.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-KEM-768 (src/mcp-server.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "ML-KEM-768"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "MITIGATED"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Track HQC backup KEM"
+        },
+        {
+          "name": "location",
+          "value": "src/mcp-server.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-KEM-768 (src/scanner.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "ML-KEM-768"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "MITIGATED"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Track HQC backup KEM"
+        },
+        {
+          "name": "location",
+          "value": "src/scanner.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-DSA-65 (src/scanner.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "ML-DSA-65"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Track FN-DSA (FIPS 206) for compact sigs"
+        },
+        {
+          "name": "location",
+          "value": "src/scanner.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ECDSA-secp256k1 (src/scanner.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "ECDSA-secp256k1"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "VULNERABLE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "LOW"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "ERC-4337 + EIP-7932 / ML-DSA-65"
+        },
+        {
+          "name": "location",
+          "value": "src/scanner.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "BN254 (src/scanner.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "parameterSetIdentifier": "BN254"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "VULNERABLE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "LOW"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Hash-based or post-quantum verifiable proofs"
+        },
+        {
+          "name": "location",
+          "value": "src/scanner.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "WOTS+-SHA256 (src/scanner.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "WOTS+-SHA256"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Retain for hash-only fallback"
+        },
+        {
+          "name": "location",
+          "value": "src/scanner.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "SLH-DSA-SHA2-128s (src/scanner.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "SLH-DSA-SHA2-128s"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Retain as hash-based backup"
+        },
+        {
+          "name": "location",
+          "value": "src/scanner.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "AES-256-GCM (src/scanner.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "AES-256-GCM"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Maintain 256-bit symmetric floor"
+        },
+        {
+          "name": "location",
+          "value": "src/scanner.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-KEM-768 (src/ssh-audit.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "ML-KEM-768"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "MITIGATED"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Track HQC backup KEM"
+        },
+        {
+          "name": "location",
+          "value": "src/ssh-audit.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-KEM-768 (src/tls-audit.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "ML-KEM-768"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "MITIGATED"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Track HQC backup KEM"
+        },
+        {
+          "name": "location",
+          "value": "src/tls-audit.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ECDSA-secp256k1 (src/web3-readiness.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "ECDSA-secp256k1"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "VULNERABLE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "LOW"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "ERC-4337 + EIP-7932 / ML-DSA-65"
+        },
+        {
+          "name": "location",
+          "value": "src/web3-readiness.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-DSA-65 (src/web3-readiness.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "ML-DSA-65"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Track FN-DSA (FIPS 206) for compact sigs"
+        },
+        {
+          "name": "location",
+          "value": "src/web3-readiness.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "WOTS+-SHA256 (src/web3-readiness.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "WOTS+-SHA256"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "NONE"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Retain for hash-only fallback"
+        },
+        {
+          "name": "location",
+          "value": "src/web3-readiness.mjs"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-KEM-768 (src/web3-readiness.mjs)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "ML-KEM-768"
+        }
+      },
+      "properties": [
+        {
+          "name": "quantumStatus",
+          "value": "PQ_SAFE"
+        },
+        {
+          "name": "hndlRisk",
+          "value": "MITIGATED"
+        },
+        {
+          "name": "migrationTarget",
+          "value": "Track HQC backup KEM"
+        },
+        {
+          "name": "location",
+          "value": "src/web3-readiness.mjs"
+        }
+      ]
+    }
+  ]
+}
